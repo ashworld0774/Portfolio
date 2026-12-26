@@ -10,8 +10,11 @@ export default function TestimonialsSection() {
   return (
     <section className="relative overflow-hidden py-24">
       <div className="mx-auto max-w-6xl px-6 text-center">
-        <h2 className="text-4xl font-extrabold tracking-tight text-zinc-100 sm:text-5xl">
-          What People <span className="text-emerald-400">Say</span>
+        <span className="font-mono-code text-xs font-semibold tracking-[0.22em] text-[#BFA181] uppercase">
+          Endorsements
+        </span>
+        <h2 className="font-heading mt-2 text-4xl font-bold tracking-tight text-slate-100 sm:text-5xl">
+          What People <span className="text-[#24ACA8]">Say</span>
         </h2>
       </div>
 
@@ -27,16 +30,16 @@ export default function TestimonialsSection() {
                 onClick={() => setActiveIdx(realIdx)}
                 className={`flex shrink-0 items-center gap-3.5 rounded-2xl border px-5 py-3.5 text-left transition-all duration-200 ${
                   isSelected
-                    ? 'border-emerald-400/40 bg-[#15171d]'
-                    : 'border-white/[0.08] bg-[#111216]/90 hover:border-white/20'
+                    ? 'border-[#178582]/70 bg-[#142B47]/90'
+                    : 'border-[#178582]/20 bg-[#0F2238]/80 hover:border-[#BFA181]/45'
                 }`}
               >
-                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-zinc-800 text-xs font-bold text-zinc-100">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#BFA181]/35 bg-[#0A1828] text-xs font-bold text-[#BFA181]">
                   {item.initials}
                 </span>
                 <div>
-                  <div className="text-sm font-semibold text-zinc-100">{item.name}</div>
-                  <div className="text-xs text-zinc-400">{item.title}</div>
+                  <div className="text-sm font-semibold text-slate-100">{item.name}</div>
+                  <div className="text-xs text-slate-400">{item.title}</div>
                 </div>
               </button>
             );
@@ -52,18 +55,18 @@ export default function TestimonialsSection() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.25 }}
-            className="max-w-lg rounded-2xl border border-white/[0.09] bg-[#111216]/95 p-7 shadow-2xl backdrop-blur-md"
+            className="max-w-lg rounded-2xl border border-[#178582]/30 bg-[#0F2238]/85 p-7 shadow-2xl backdrop-blur-md"
           >
-            <div className="text-3xl font-bold leading-none text-emerald-400">&ldquo;</div>
-            <p className="mt-3 text-base leading-relaxed text-zinc-300">{current.quote}</p>
+            <div className="text-3xl font-bold leading-none text-[#BFA181]">&ldquo;</div>
+            <p className="mt-3 text-base leading-relaxed text-slate-200">{current.quote}</p>
 
-            <div className="mt-6 flex items-center gap-3 border-t border-white/[0.08] pt-5">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-zinc-800 text-xs font-bold text-zinc-100">
+            <div className="mt-6 flex items-center gap-3 border-t border-[#178582]/20 pt-5">
+              <span className="flex h-10 w-10 items-center justify-center rounded-full border border-[#178582]/40 bg-[#0A1828] text-xs font-bold text-[#24ACA8]">
                 {current.initials}
               </span>
               <div>
-                <div className="text-sm font-semibold text-zinc-100">{current.name}</div>
-                <div className="text-xs text-zinc-400">{current.title}</div>
+                <div className="text-sm font-semibold text-slate-100">{current.name}</div>
+                <div className="text-xs text-slate-400">{current.title}</div>
               </div>
             </div>
           </motion.div>

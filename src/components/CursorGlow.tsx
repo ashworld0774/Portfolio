@@ -27,12 +27,12 @@ export default function CursorGlow() {
       aria-hidden="true"
     >
       <div
-        className="absolute h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.09] blur-3xl transition-transform duration-75"
+        className="absolute h-72 w-72 -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.11] blur-3xl transition-transform duration-75"
         style={{
           left: pos.x,
           top: pos.y,
           background:
-            'radial-gradient(circle, rgba(16,185,129,0.55) 0%, rgba(161,161,170,0.2) 45%, transparent 70%)',
+            'radial-gradient(circle, rgba(23,133,130,0.55) 0%, rgba(191,161,129,0.22) 45%, transparent 70%)',
         }}
       />
     </div>

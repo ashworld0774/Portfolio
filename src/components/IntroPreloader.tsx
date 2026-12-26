@@ -6,13 +6,15 @@ interface IntroPreloaderProps {
 }
 
 const BOOT_LINES = [
-  { text: '$ git init && git add .', color: 'text-emerald-400', delay: 250 },
-  { text: '$ git commit -m "chore: bootstrap"', color: 'text-emerald-400', delay: 750 },
-  { text: '$ npm run dev', color: 'text-zinc-200', delay: 1200 },
-  { text: '⏳ compiling modules...', color: 'text-zinc-400', delay: 1600 },
-  { text: '✓ types ok  ·  ✓ lint ok  ·  ✓ built in 1.18s', color: 'text-emerald-400', delay: 2050 },
-  { text: 'ready at localhost:5173', color: 'text-zinc-300', delay: 2450 },
+  { text: '$ git init && git add .', color: 'text-[#24ACA8]', delay: 220 },
+  { text: '$ git commit -m "chore: bootstrap workspace"', color: 'text-[#24ACA8]', delay: 700 },
+  { text: '$ npm run dev', color: 'text-slate-200', delay: 1150 },
+  { text: '⏳ initializing modules & assets...', color: 'text-[#BFA181]', delay: 1550 },
+  { text: '✓ types ok  ·  ✓ lint ok  ·  ✓ built in 1.18s', color: 'text-[#24ACA8]', delay: 2000 },
+  { text: 'ready at localhost:5173', color: 'text-slate-300', delay: 2400 },
 ];
+
+const RAIN_TOKENS = ['0', '1', '0', '1', '01', '10', '0', '1', '42', '0x1', '64', '1', '0', '128'];
 
 export default function IntroPreloader({ onComplete }: IntroPreloaderProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -25,53 +27,87 @@ export default function IntroPreloader({ onComplete }: IntroPreloaderProps) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     let animId = 0;
-    const chars = '01:;~{}[]()*+<>/=&^';
 
-    const resize = () => {
-      canvas.width = window.innerWidth;
-      canvas.height = window.innerHeight;
-    };
-    resize();
-    window.addEventListener('resize', resize);
-
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const fontSize = 14;
-    const columns = Math.ceil(window.innerWidth / fontSize);
-    const drops: number[] = Array.from({ length: columns }, () =>
-      Math.floor(Math.random() * -30)
-    );
+    const colSpacing = 26;
+    let columns = 0;
+    let drops: number[] = [];
+    let speeds: number[] = [];
+    let isGoldCol: boolean[] = [];
 
-    let lastTime = 0;
-    const draw = (time: number) => {
-      if (time - lastTime > 55) {
-        lastTime = time;
-        ctx.fillStyle = 'rgba(9, 9, 11, 0.16)';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
+    const setup = () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      canvas.style.width = `${w}px`;
+      canvas.style.height = `${h}px`;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-        ctx.font = `${fontSize}px "JetBrains Mono", monospace`;
-        for (let i = 0; i < drops.length; i++) {
-          if (i % 3 !== 0) continue;
-          const char = chars[Math.floor(Math.random() * chars.length)];
-          const x = i * fontSize;
-          const y = drops[i] * fontSize;
+      columns = Math.ceil(w / colSpacing);
+      const maxRows = Math.ceil(h / fontSize);
+      drops = Array.from({ length: columns }, () => Math.random() * maxRows);
+      speeds = Array.from({ length: columns }, () => 0.38 + Math.random() * 0.45);
+      isGoldCol = Array.from({ length: columns }, (_, i) => i % 4 === 0 || Math.random() > 0.72);
+    };
 
-          ctx.fillStyle =
-            Math.random() > 0.9 ? 'rgba(52, 211, 153, 0.4)' : 'rgba(113, 113, 122, 0.25)';
-          ctx.fillText(char, x, y);
+    setup();
+    window.addEventListener('resize', setup);
 
-          if (y > canvas.height && Math.random() > 0.96) {
-            drops[i] = 0;
+    const drawFrame = (advance: boolean) => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+
+      ctx.fillStyle = 'rgba(10, 24, 40, 0.2)';
+      ctx.fillRect(0, 0, w, h);
+
+      ctx.font = `500 ${fontSize}px "JetBrains Mono", monospace`;
+      ctx.textBaseline = 'top';
+
+      for (let i = 0; i < columns; i++) {
+        const token = RAIN_TOKENS[Math.floor(Math.random() * RAIN_TOKENS.length)];
+        const x = i * colSpacing;
+        const y = drops[i] * fontSize;
+
+        if (isGoldCol[i]) {
+          ctx.fillStyle = Math.random() > 0.85 ? 'rgba(191, 161, 129, 0.34)' : 'rgba(191, 161, 129, 0.16)';
+        } else {
+          ctx.fillStyle = Math.random() > 0.85 ? 'rgba(36, 172, 168, 0.36)' : 'rgba(23, 133, 130, 0.18)';
+        }
+
+        ctx.fillText(token, x, y);
+
+        if (advance) {
+          drops[i] += speeds[i];
+          if (y > h && Math.random() > 0.94) {
+            drops[i] = -2 - Math.random() * 10;
           }
-          drops[i]++;
         }
       }
-      animId = requestAnimationFrame(draw);
     };
 
-    animId = requestAnimationFrame(draw);
+    if (prefersReducedMotion) {
+      ctx.fillStyle = '#0A1828';
+      ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
+      drawFrame(false);
+    } else {
+      let lastTime = 0;
+      const loop = (time: number) => {
+        if (time - lastTime >= 45) {
+          lastTime = time;
+          drawFrame(true);
+        }
+        animId = requestAnimationFrame(loop);
+      };
+      animId = requestAnimationFrame(loop);
+    }
+
     return () => {
       cancelAnimationFrame(animId);
-      window.removeEventListener('resize', resize);
+      window.removeEventListener('resize', setup);
     };
   }, []);
 
@@ -88,13 +124,13 @@ export default function IntroPreloader({ onComplete }: IntroPreloaderProps) {
     timers.push(
       window.setTimeout(() => {
         setExiting(true);
-      }, 3050)
+      }, 3000)
     );
 
     timers.push(
       window.setTimeout(() => {
         onComplete();
-      }, 3550)
+      }, 3450)
     );
 
     return () => timers.forEach(clearTimeout);
@@ -102,7 +138,7 @@ export default function IntroPreloader({ onComplete }: IntroPreloaderProps) {
 
   const handleSkip = () => {
     setExiting(true);
-    window.setTimeout(onComplete, 350);
+    window.setTimeout(onComplete, 320);
   };
 
   return (
@@ -111,22 +147,26 @@ export default function IntroPreloader({ onComplete }: IntroPreloaderProps) {
         <motion.div
           key="preloader"
           initial={{ opacity: 1 }}
-          exit={{ opacity: 0, scale: 1.02 }}
-          transition={{ duration: 0.4, ease: 'easeInOut' }}
+          exit={{ opacity: 0, scale: 1.015 }}
+          transition={{ duration: 0.38, ease: 'easeInOut' }}
           onClick={handleSkip}
-          className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-[#09090b]"
+          className="fixed inset-0 z-[100] flex cursor-pointer items-center justify-center bg-[#0A1828]"
         >
-          <canvas ref={canvasRef} className="absolute inset-0 h-full w-full" />
+          <canvas ref={canvasRef} className="pointer-events-none absolute inset-0 h-full w-full" aria-hidden="true" />
 
           <motion.div
             initial={{ opacity: 0, y: 12, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
             transition={{ duration: 0.35 }}
-            className="relative z-10 w-[92%] max-w-[540px] rounded-xl border border-white/10 bg-[#111216]/95 p-6 shadow-2xl backdrop-blur-md"
+            className="relative z-10 w-[92%] max-w-[540px] rounded-2xl border border-[#178582]/35 bg-[#0A1828]/95 p-6 shadow-[0_24px_70px_rgba(0,0,0,0.65)] backdrop-blur-md"
           >
-            <div className="mb-3 flex items-center justify-between border-b border-white/[0.06] pb-2.5">
-              <span className="font-mono-code text-xs text-emerald-400">~/aishwarya-portfolio</span>
-              <span className="font-mono-code text-[11px] text-zinc-500">click to skip</span>
+            <div className="mb-3.5 flex items-center justify-between border-b border-[#178582]/20 pb-2.5">
+              <div className="flex items-center gap-2">
+                <span className="h-2.5 w-2.5 rounded-full bg-[#178582]" />
+                <span className="h-2.5 w-2.5 rounded-full bg-[#BFA181]" />
+                <span className="font-mono-code ml-1 text-xs text-[#24ACA8]">~/aishwarya-portfolio</span>
+              </div>
+              <span className="font-mono-code text-[11px] text-slate-400">click to skip</span>
             </div>
 
             <div className="font-mono-code space-y-2 text-[13px] leading-relaxed">
@@ -142,7 +182,7 @@ export default function IntroPreloader({ onComplete }: IntroPreloaderProps) {
                 </motion.div>
               ))}
               {visibleLines < BOOT_LINES.length && (
-                <span className="inline-block h-4 w-2 animate-pulse bg-emerald-400 align-middle" />
+                <span className="inline-block h-4 w-2 animate-pulse bg-[#BFA181] align-middle" />
               )}
             </div>
           </motion.div>
@@ -152,8 +192,8 @@ export default function IntroPreloader({ onComplete }: IntroPreloaderProps) {
           key="preloader-exit"
           initial={{ opacity: 1 }}
           animate={{ opacity: 0 }}
-          transition={{ duration: 0.4 }}
-          className="pointer-events-none fixed inset-0 z-[100] bg-[#09090b]"
+          transition={{ duration: 0.38 }}
+          className="pointer-events-none fixed inset-0 z-[100] bg-[#0A1828]"
         />
       )}
     </AnimatePresence>

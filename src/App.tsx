@@ -15,7 +15,7 @@ export default function App() {
   const [booted, setBooted] = useState(false);
 
   return (
-    <div className="min-h-screen bg-[#09090b] text-zinc-100">
+    <div className="min-h-screen bg-[#0A1828] text-slate-100">
       <CursorGlow />
       {!booted && <IntroPreloader onComplete={() => setBooted(true)} />}
 

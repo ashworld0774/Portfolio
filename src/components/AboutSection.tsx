@@ -7,22 +7,27 @@ import {
   Trophy,
   ExternalLink,
   GitCommitHorizontal,
+  Star,
+  GitFork,
+  Code2,
+  FolderGit2,
 } from 'lucide-react';
 import {
   PROFILE,
   EDUCATION_LIST,
   ACHIEVEMENTS_LIST,
 } from '../data/portfolioData';
+import { TechLogo, TechId } from './TechLogos';
 
-const ORBIT_ICONS = [
-  { label: 'JV', color: '#fb923c', angle: 0 },
-  { label: 'TW', color: '#38bdf8', angle: 45 },
-  { label: 'MG', color: '#4ade80', angle: 90 },
-  { label: '⚛', color: '#34d399', angle: 135 },
-  { label: 'JS', color: '#facc15', angle: 180 },
-  { label: 'TS', color: '#60a5fa', angle: 225 },
-  { label: 'ND', color: '#4ade80', angle: 270 },
-  { label: 'GT', color: '#f87171', angle: 315 },
+const ORBIT_ICONS: { id: TechId; name: string; angle: number; ringColor: string }[] = [
+  { id: 'java', name: 'Java', angle: 0, ringColor: 'border-[#F89820]/35' },
+  { id: 'js', name: 'JavaScript', angle: 45, ringColor: 'border-[#F7DF1E]/35' },
+  { id: 'react', name: 'React', angle: 90, ringColor: 'border-[#61DAFB]/35' },
+  { id: 'html5', name: 'HTML5', angle: 135, ringColor: 'border-[#E34F26]/35' },
+  { id: 'css3', name: 'CSS3', angle: 180, ringColor: 'border-[#33A9DC]/35' },
+  { id: 'git', name: 'Git', angle: 225, ringColor: 'border-[#F05032]/35' },
+  { id: 'github', name: 'GitHub', angle: 270, ringColor: 'border-[#BFA181]/40' },
+  { id: 'ts', name: 'TypeScript', angle: 315, ringColor: 'border-[#3178C6]/35' },
 ];
 
 interface ContributionDay {
@@ -37,12 +42,42 @@ interface GitHubUserMeta {
   following: number;
 }
 
+interface GitHubRepo {
+  id: number;
+  name: string;
+  description: string | null;
+  html_url: string;
+  language: string | null;
+  stargazers_count: number;
+  forks_count: number;
+  fork: boolean;
+  updated_at: string;
+}
+
+interface LanguageStat {
+  name: string;
+  count: number;
+  percent: number;
+  color: string;
+}
+
+const LANG_COLORS: Record<string, string> = {
+  JavaScript: '#F7DF1E',
+  TypeScript: '#3178C6',
+  Java: '#F89820',
+  HTML: '#E34F26',
+  CSS: '#33A9DC',
+  Python: '#3776AB',
+  'C++': '#00599C',
+  C: '#A8B9CC',
+};
+
 const LEVEL_COLORS: Record<number, string> = {
-  0: '#161b22',
-  1: '#0e4429',
-  2: '#006d32',
-  3: '#26a641',
-  4: '#39d353',
+  0: '#0D1F33',
+  1: '#104F52',
+  2: '#178582',
+  3: '#24ACA8',
+  4: '#BFA181',
 };
 
 export default function AboutSection() {
@@ -51,6 +86,9 @@ export default function AboutSection() {
   const [contributions, setContributions] = useState<ContributionDay[] | null>(null);
   const [totalContributions, setTotalContributions] = useState<number | null>(null);
   const [ghUser, setGhUser] = useState<GitHubUserMeta | null>(null);
+  const [featuredRepos, setFeaturedRepos] = useState<GitHubRepo[]>([]);
+  const [languages, setLanguages] = useState<LanguageStat[]>([]);
+  const [ghLoading, setGhLoading] = useState(true);
   const [useSvgFallback, setUseSvgFallback] = useState(false);
 
   const items = activeTab === 'education' ? EDUCATION_LIST : ACHIEVEMENTS_LIST;
@@ -58,7 +96,7 @@ export default function AboutSection() {
   useEffect(() => {
     let active = true;
 
-    fetch(`https://api.github.com/users/${PROFILE.githubUsername}`)
+    const fetchProfile = fetch(`https://api.github.com/users/${PROFILE.githubUsername}`)
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
         if (active && data && typeof data.public_repos === 'number') {
@@ -70,6 +108,50 @@ export default function AboutSection() {
         }
       })
       .catch(() => {});
+
+    const fetchRepos = fetch(
+      `https://api.github.com/users/${PROFILE.githubUsername}/repos?sort=updated&per_page=100`
+    )
+      .then((res) => (res.ok ? res.json() : null))
+      .then((data: GitHubRepo[] | null) => {
+        if (!active || !Array.isArray(data)) return;
+
+        // Compute real language distribution from public repositories
+        const langCounts = new Map<string, number>();
+        for (const repo of data) {
+          if (repo.language) {
+            langCounts.set(repo.language, (langCounts.get(repo.language) ?? 0) + 1);
+          }
+        }
+        const totalWithLang = Array.from(langCounts.values()).reduce((a, b) => a + b, 0);
+        if (totalWithLang > 0) {
+          const stats: LanguageStat[] = Array.from(langCounts.entries())
+            .sort((a, b) => b[1] - a[1])
+            .slice(0, 5)
+            .map(([name, count]) => ({
+              name,
+              count,
+              percent: Math.round((count / totalWithLang) * 100),
+              color: LANG_COLORS[name] ?? '#24ACA8',
+            }));
+          setLanguages(stats);
+        }
+
+        // Featured repositories: prioritize non-fork repos, stars, then recent updates
+        const sorted = [...data].sort((a, b) => {
+          if (a.fork !== b.fork) return a.fork ? 1 : -1;
+          if (b.stargazers_count !== a.stargazers_count) {
+            return b.stargazers_count - a.stargazers_count;
+          }
+          return new Date(b.updated_at).getTime() - new Date(a.updated_at).getTime();
+        });
+        setFeaturedRepos(sorted.slice(0, 3));
+      })
+      .catch(() => {});
+
+    Promise.all([fetchProfile, fetchRepos]).finally(() => {
+      if (active) setGhLoading(false);
+    });
 
     fetch(`https://github-contributions-api.jogruber.de/v4/${PROFILE.githubUsername}?y=last`)
       .then((res) => (res.ok ? res.json() : Promise.reject(new Error('Failed'))))
@@ -94,7 +176,6 @@ export default function AboutSection() {
     };
   }, []);
 
-  // Group daily contributions into weeks (columns of 7) for the last 26 weeks (~6 months) or full year
   const weeks: ContributionDay[][] = [];
   if (contributions && contributions.length > 0) {
     for (let i = 0; i < contributions.length; i += 7) {
@@ -105,7 +186,7 @@ export default function AboutSection() {
   return (
     <section id="about" className="relative mx-auto max-w-6xl px-6 py-24">
       <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* TOP-LEFT: Orbiting Avatar */}
+        {/* TOP-LEFT: Orbiting Avatar with Official Tech Logos */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -114,25 +195,27 @@ export default function AboutSection() {
           className="flex items-center justify-center py-6 lg:col-span-5"
         >
           <div className="relative flex h-72 w-72 items-center justify-center sm:h-80 sm:w-80">
-            <div className="absolute inset-0 rounded-full border border-white/[0.08]" />
+            <div className="absolute inset-0 rounded-full border border-[#178582]/30" />
+            <div className="absolute inset-6 rounded-full border border-dashed border-[#BFA181]/20" />
 
             <div className="animate-orbit absolute inset-0">
-              {ORBIT_ICONS.map((item, idx) => {
+              {ORBIT_ICONS.map((item) => {
                 const rad = (item.angle * Math.PI) / 180;
                 const radius = 50;
                 const left = 50 + radius * Math.cos(rad);
                 const top = 50 + radius * Math.sin(rad);
                 return (
                   <div
-                    key={idx}
+                    key={item.id}
                     style={{ left: `${left}%`, top: `${top}%` }}
                     className="absolute -translate-x-1/2 -translate-y-1/2"
                   >
                     <div
-                      className="animate-orbit-reverse flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-[#111216]/95 text-xs font-semibold shadow-lg backdrop-blur-md"
-                      style={{ color: item.color }}
+                      title={item.name}
+                      aria-label={item.name}
+                      className={`animate-orbit-reverse flex h-11 w-11 items-center justify-center rounded-full border ${item.ringColor} bg-[#0F2238]/95 shadow-lg shadow-[#07111D]/60 backdrop-blur-md transition-transform duration-200 hover:scale-110`}
                     >
-                      {item.label}
+                      <TechLogo id={item.id} className="h-5 w-5" />
                     </div>
                   </div>
                 );
@@ -140,7 +223,7 @@ export default function AboutSection() {
             </div>
 
             {/* Center Profile Portrait */}
-            <div className="relative z-10 h-44 w-44 overflow-hidden rounded-full border-2 border-emerald-500/50 bg-zinc-900 shadow-[0_16px_48px_rgba(0,0,0,0.6)] sm:h-48 sm:w-48">
+            <div className="relative z-10 h-40 w-40 overflow-hidden rounded-full border-2 border-[#178582]/70 bg-[#0F2238] shadow-[0_16px_48px_rgba(4,12,22,0.7)] ring-4 ring-[#BFA181]/20 sm:h-44 sm:w-44">
               <img
                 src={imgSrc}
                 onError={() => {
@@ -155,44 +238,46 @@ export default function AboutSection() {
           </div>
         </motion.div>
 
-        {/* TOP-RIGHT: Personal Introduction Card (replaces LeetCode section) */}
+        {/* TOP-RIGHT: Personal Introduction Card */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: 0.45, delay: 0.08 }}
-          className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#111216]/95 p-7 shadow-xl backdrop-blur-md lg:col-span-7"
+          className="flex flex-col justify-between rounded-2xl border border-[#178582]/25 bg-[#0F2238]/80 p-7 shadow-xl backdrop-blur-md lg:col-span-7"
         >
           <div>
             <div className="mb-5 flex items-center justify-between">
               <div className="flex items-center gap-2.5">
-                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-emerald-500/25 bg-emerald-500/10 text-emerald-400">
+                <div className="flex h-8 w-8 items-center justify-center rounded-lg border border-[#178582]/35 bg-[#178582]/15 text-[#24ACA8]">
                   <User className="h-4 w-4" />
                 </div>
-                <h3 className="text-xl font-bold tracking-tight text-zinc-100">About Me</h3>
+                <h3 className="font-heading text-xl font-bold tracking-tight text-slate-100">
+                  About Me
+                </h3>
               </div>
-              <span className="font-mono-code rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-[11px] text-zinc-400">
+              <span className="font-mono-code rounded-full border border-[#BFA181]/30 bg-[#0A1828]/80 px-3 py-1 text-[11px] text-[#BFA181]">
                 B.Tech · CSE
               </span>
             </div>
 
-            <p className="text-[15px] leading-relaxed text-zinc-300 sm:text-base sm:leading-7">
+            <p className="text-[15px] leading-relaxed text-slate-300 sm:text-base sm:leading-7">
               {PROFILE.introText}
             </p>
           </div>
 
-          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-white/[0.07] pt-5">
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3">
-              <div className="text-xs text-zinc-500">Current Focus</div>
-              <div className="mt-0.5 text-sm font-semibold text-zinc-100">Java &amp; Web</div>
+          <div className="mt-6 grid grid-cols-3 gap-3 border-t border-[#178582]/20 pt-5">
+            <div className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/70 px-3.5 py-3">
+              <div className="text-xs text-slate-400">Current Focus</div>
+              <div className="mt-0.5 text-sm font-semibold text-slate-100">Java &amp; Web</div>
             </div>
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3">
-              <div className="text-xs text-zinc-500">Academic CGPA</div>
-              <div className="mt-0.5 text-sm font-semibold text-emerald-400">9.11 / 10</div>
+            <div className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/70 px-3.5 py-3">
+              <div className="text-xs text-slate-400">Academic CGPA</div>
+              <div className="mt-0.5 text-sm font-semibold text-[#BFA181]">9.11 / 10</div>
             </div>
-            <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3.5 py-3">
-              <div className="text-xs text-zinc-500">Approach</div>
-              <div className="mt-0.5 text-sm font-semibold text-zinc-100">Practical Build</div>
+            <div className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/70 px-3.5 py-3">
+              <div className="text-xs text-slate-400">Approach</div>
+              <div className="mt-0.5 text-sm font-semibold text-[#24ACA8]">Practical Build</div>
             </div>
           </div>
         </motion.div>
@@ -203,19 +288,19 @@ export default function AboutSection() {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45 }}
-          className="rounded-2xl border border-white/[0.08] bg-[#111216]/95 p-5 shadow-xl backdrop-blur-md lg:col-span-6"
+          className="rounded-2xl border border-[#178582]/25 bg-[#0F2238]/80 p-5 shadow-xl backdrop-blur-md lg:col-span-5"
         >
-          <div className="mb-6 grid grid-cols-2 border-b border-white/[0.08]">
+          <div className="mb-6 grid grid-cols-2 border-b border-[#178582]/20">
             <button
               type="button"
               onClick={() => setActiveTab('education')}
               className={`flex items-center justify-center gap-2 pb-3 text-sm font-medium transition-colors ${
                 activeTab === 'education'
-                  ? 'border-b-2 border-emerald-400 text-zinc-100'
-                  : 'text-zinc-500 hover:text-zinc-300'
+                  ? 'border-b-2 border-[#178582] text-slate-100'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <GraduationCap className="h-4 w-4 text-emerald-400" />
+              <GraduationCap className="h-4 w-4 text-[#24ACA8]" />
               <span>Education</span>
             </button>
             <button
@@ -223,41 +308,37 @@ export default function AboutSection() {
               onClick={() => setActiveTab('achievements')}
               className={`flex items-center justify-center gap-2 pb-3 text-sm font-medium transition-colors ${
                 activeTab === 'achievements'
-                  ? 'border-b-2 border-emerald-400 text-zinc-100'
-                  : 'text-zinc-500 hover:text-zinc-300'
+                  ? 'border-b-2 border-[#BFA181] text-slate-100'
+                  : 'text-slate-400 hover:text-slate-200'
               }`}
             >
-              <Trophy className="h-4 w-4 text-amber-400" />
+              <Trophy className="h-4 w-4 text-[#BFA181]" />
               <span>Highlights</span>
             </button>
           </div>
 
-          <div className="relative space-y-5 py-2">
-            <div className="pointer-events-none absolute top-0 bottom-0 left-1/2 hidden w-px -translate-x-1/2 bg-white/10 sm:block" />
-
+          <div className="relative space-y-4 py-1">
             {items.map((item, idx) => (
               <div
                 key={idx}
-                className={`flex w-full ${
-                  item.side === 'right' ? 'sm:justify-end' : 'sm:justify-start'
-                }`}
+                className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/70 p-4 transition-colors hover:border-[#BFA181]/40"
               >
-                <div className="w-full rounded-xl border border-white/[0.08] bg-white/[0.03] p-4 transition-colors hover:border-emerald-400/30 sm:w-[47%]">
-                  <div className="flex items-start gap-3">
-                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-white/10 bg-zinc-900 text-base">
-                      {item.icon}
+                <div className="flex items-start gap-3">
+                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#178582]/25 bg-[#0F2238] text-base">
+                    {item.icon}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                      <span className="rounded bg-[#178582]/15 px-2 py-0.5 font-medium text-[#24ACA8]">
+                        {item.period}
+                      </span>
+                      <span className="text-[#BFA181]">• {item.score}</span>
                     </div>
-                    <div className="min-w-0 flex-1">
-                      <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
-                        <span className="rounded bg-emerald-500/10 px-1.5 py-0.5 font-medium text-emerald-400">
-                          {item.period}
-                        </span>
-                        <span className="text-zinc-400">• {item.score}</span>
-                      </div>
-                      <h4 className="text-sm font-semibold text-zinc-100">{item.degree}</h4>
-                      <p className="mt-0.5 text-xs text-zinc-400">{item.institution}</p>
-                      <div className="mt-2.5 h-0.5 w-full rounded-full bg-gradient-to-r from-emerald-500/70 to-zinc-700" />
-                    </div>
+                    <h4 className="font-heading text-sm font-semibold text-slate-100">
+                      {item.degree}
+                    </h4>
+                    <p className="mt-0.5 text-xs text-slate-400">{item.institution}</p>
+                    <div className="mt-2.5 h-0.5 w-full rounded-full bg-gradient-to-r from-[#178582]/80 via-[#BFA181]/50 to-transparent" />
                   </div>
                 </div>
               </div>
@@ -265,81 +346,220 @@ export default function AboutSection() {
           </div>
         </motion.div>
 
-        {/* BOTTOM-RIGHT: Real GitHub Profile & Live Green Contribution Graph */}
+        {/* BOTTOM-RIGHT: Rich GitHub Profile, Languages, Featured Repos & Contribution Graph */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.2 }}
           transition={{ duration: 0.45, delay: 0.08 }}
-          className="flex flex-col justify-between rounded-2xl border border-white/[0.08] bg-[#111216]/95 p-6 shadow-xl backdrop-blur-md lg:col-span-6"
+          className="flex flex-col gap-5 rounded-2xl border border-[#178582]/25 bg-[#0F2238]/80 p-6 shadow-xl backdrop-blur-md lg:col-span-7"
         >
-          <div>
-            <div className="mb-5 flex items-center justify-between">
-              <a
-                href={PROFILE.github}
-                target="_blank"
-                rel="noreferrer"
-                className="group flex items-center gap-2.5"
-              >
-                <div className="flex h-9 w-9 items-center justify-center rounded-lg border border-white/10 bg-white/[0.04] text-zinc-100 transition group-hover:border-emerald-400/40">
-                  <Github className="h-5 w-5" />
-                </div>
-                <div>
-                  <h3 className="text-lg font-bold text-zinc-100 transition group-hover:text-emerald-400">
-                    GitHub Activity
-                  </h3>
-                  <span className="font-mono-code text-xs text-zinc-400">
-                    @{PROFILE.githubUsername}
-                  </span>
-                </div>
-              </a>
+          {/* Header */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              className="group flex items-center gap-3"
+            >
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#178582]/35 bg-[#0A1828] text-slate-100 transition group-hover:border-[#BFA181]/50">
+                <Github className="h-5 w-5 text-[#24ACA8]" />
+              </div>
+              <div>
+                <h3 className="font-heading text-lg font-bold text-slate-100 transition group-hover:text-[#24ACA8]">
+                  GitHub Activity
+                </h3>
+                <span className="font-mono-code text-xs text-slate-400">
+                  @{PROFILE.githubUsername}
+                </span>
+              </div>
+            </a>
 
+            <a
+              href={PROFILE.github}
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#BFA181]/35 bg-[#0A1828]/85 px-3.5 py-1.5 text-xs font-medium text-[#D6BC9F] transition hover:border-[#178582] hover:bg-[#178582]/15 hover:text-white"
+            >
+              <span>View Profile</span>
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+
+          {/* Live GitHub Stats Row */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+            <div className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/75 px-3.5 py-2.5">
+              <div className="text-[11px] text-slate-400">Repositories</div>
+              <div className="font-heading mt-0.5 text-lg font-bold text-slate-100">
+                {ghUser ? ghUser.public_repos : ghLoading ? '…' : '—'}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/75 px-3.5 py-2.5">
+              <div className="text-[11px] text-slate-400">Followers</div>
+              <div className="font-heading mt-0.5 text-lg font-bold text-slate-100">
+                {ghUser ? ghUser.followers : ghLoading ? '…' : '—'}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/75 px-3.5 py-2.5">
+              <div className="text-[11px] text-slate-400">Following</div>
+              <div className="font-heading mt-0.5 text-lg font-bold text-slate-100">
+                {ghUser ? ghUser.following : ghLoading ? '…' : '—'}
+              </div>
+            </div>
+            <div className="rounded-xl border border-[#BFA181]/25 bg-[#0A1828]/75 px-3.5 py-2.5">
+              <div className="text-[11px] text-slate-400">Yearly Commits</div>
+              <div className="font-heading mt-0.5 text-lg font-bold text-[#BFA181]">
+                {totalContributions !== null ? totalContributions : ghLoading ? '…' : '—'}
+              </div>
+            </div>
+          </div>
+
+          {/* Language Distribution */}
+          <div className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/70 p-4">
+            <div className="mb-2.5 flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                <Code2 className="h-3.5 w-3.5 text-[#24ACA8]" />
+                Most-Used Languages
+              </span>
+              <span className="font-mono-code text-[11px] text-slate-400">
+                from public repositories
+              </span>
+            </div>
+
+            {languages.length > 0 ? (
+              <>
+                <div className="flex h-2 w-full overflow-hidden rounded-full bg-[#0F2238]">
+                  {languages.map((lang) => (
+                    <div
+                      key={lang.name}
+                      style={{
+                        width: `${Math.max(lang.percent, 4)}%`,
+                        backgroundColor: lang.color,
+                      }}
+                      title={`${lang.name}: ${lang.percent}%`}
+                    />
+                  ))}
+                </div>
+                <div className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5">
+                  {languages.map((lang) => (
+                    <div key={lang.name} className="flex items-center gap-1.5 text-xs text-slate-300">
+                      <span
+                        className="h-2 w-2 rounded-full"
+                        style={{ backgroundColor: lang.color }}
+                      />
+                      <span>{lang.name}</span>
+                      <span className="font-mono-code text-[11px] text-slate-400">
+                        {lang.percent}%
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <p className="text-xs text-slate-400">
+                {ghLoading
+                  ? 'Loading repository language breakdown...'
+                  : 'Language breakdown is currently unavailable via GitHub API.'}
+              </p>
+            )}
+          </div>
+
+          {/* Featured Repositories */}
+          <div className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/70 p-4">
+            <div className="mb-3 flex items-center justify-between">
+              <span className="flex items-center gap-1.5 text-xs font-semibold text-slate-200">
+                <FolderGit2 className="h-3.5 w-3.5 text-[#BFA181]" />
+                Featured Repositories
+              </span>
               <a
-                href={PROFILE.github}
+                href={`${PROFILE.github}?tab=repositories`}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.04] px-3.5 py-1.5 text-xs font-medium text-zinc-300 transition hover:border-emerald-400/40 hover:text-white"
+                className="font-mono-code text-[11px] text-[#24ACA8] hover:underline"
               >
-                <span>View Profile</span>
-                <ExternalLink className="h-3 w-3" />
+                all repos →
               </a>
             </div>
 
-            {/* Live GitHub Profile Stats (if loaded) */}
-            {ghUser && (
-              <div className="mb-5 grid grid-cols-3 gap-3">
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
-                  <div className="text-[11px] text-zinc-500">Repositories</div>
-                  <div className="mt-0.5 text-base font-bold text-zinc-100">
-                    {ghUser.public_repos}
-                  </div>
-                </div>
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
-                  <div className="text-[11px] text-zinc-500">Followers</div>
-                  <div className="mt-0.5 text-base font-bold text-zinc-100">{ghUser.followers}</div>
-                </div>
-                <div className="rounded-xl border border-white/[0.07] bg-white/[0.02] px-3 py-2.5">
-                  <div className="text-[11px] text-zinc-500">Following</div>
-                  <div className="mt-0.5 text-base font-bold text-zinc-100">{ghUser.following}</div>
-                </div>
+            {featuredRepos.length > 0 ? (
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
+                {featuredRepos.map((repo) => (
+                  <a
+                    key={repo.id}
+                    href={repo.html_url}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="group flex flex-col justify-between rounded-lg border border-[#178582]/20 bg-[#0F2238]/75 p-3 transition-all duration-200 hover:border-[#BFA181]/45 hover:bg-[#142B47]/80"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-1">
+                        <span className="truncate text-xs font-semibold text-slate-100 group-hover:text-[#24ACA8]">
+                          {repo.name}
+                        </span>
+                        <ExternalLink className="h-3 w-3 shrink-0 text-slate-500 group-hover:text-[#BFA181]" />
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-slate-400">
+                        {repo.description || 'Public repository on GitHub'}
+                      </p>
+                    </div>
+                    <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-400">
+                      <span className="flex items-center gap-1">
+                        <span
+                          className="h-2 w-2 rounded-full"
+                          style={{
+                            backgroundColor:
+                              (repo.language && LANG_COLORS[repo.language]) || '#24ACA8',
+                          }}
+                        />
+                        {repo.language || 'Code'}
+                      </span>
+                      <span className="flex items-center gap-2">
+                        <span className="inline-flex items-center gap-0.5">
+                          <Star className="h-2.5 w-2.5 text-[#BFA181]" />
+                          {repo.stargazers_count}
+                        </span>
+                        <span className="inline-flex items-center gap-0.5">
+                          <GitFork className="h-2.5 w-2.5 text-[#24ACA8]" />
+                          {repo.forks_count}
+                        </span>
+                      </span>
+                    </div>
+                  </a>
+                ))}
+              </div>
+            ) : (
+              <div className="flex items-center justify-between rounded-lg border border-[#178582]/15 bg-[#0F2238]/50 px-3.5 py-3 text-xs text-slate-400">
+                <span>
+                  {ghLoading
+                    ? 'Fetching public repositories from GitHub...'
+                    : 'Repositories are currently unavailable (API rate limit or offline).'}
+                </span>
+                <a
+                  href={PROFILE.github}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="font-mono-code shrink-0 text-[#24ACA8] hover:underline"
+                >
+                  Open GitHub
+                </a>
               </div>
             )}
           </div>
 
-          {/* Real Green Contribution Graph */}
-          <div className="rounded-xl border border-white/[0.07] bg-[#0d1117] p-4">
-            <div className="mb-3 flex items-center justify-between text-xs">
-              <span className="flex items-center gap-1.5 font-medium text-zinc-300">
-                <GitCommitHorizontal className="h-4 w-4 text-emerald-400" />
+          {/* Contribution Heatmap */}
+          <div className="rounded-xl border border-[#178582]/20 bg-[#07111D] p-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <span className="flex items-center gap-1.5 font-medium text-slate-200">
+                <GitCommitHorizontal className="h-4 w-4 text-[#24ACA8]" />
                 {totalContributions !== null
                   ? `${totalContributions} contributions in the last year`
-                  : 'Real-time GitHub Contributions'}
+                  : 'GitHub Contribution Heatmap'}
               </span>
               <a
                 href={PROFILE.github}
                 target="_blank"
                 rel="noreferrer"
-                className="font-mono-code text-[11px] text-emerald-400 hover:underline"
+                className="font-mono-code text-[11px] text-[#BFA181] hover:underline"
               >
                 github.com/{PROFILE.githubUsername}
               </a>
@@ -355,7 +575,7 @@ export default function AboutSection() {
                           key={day.date}
                           title={`${day.count} contribution${day.count === 1 ? '' : 's'} on ${day.date}`}
                           className="h-[9px] w-[9px] rounded-[2px] transition-transform hover:scale-125"
-                          style={{ backgroundColor: LEVEL_COLORS[day.level] ?? '#161b22' }}
+                          style={{ backgroundColor: LEVEL_COLORS[day.level] ?? '#0D1F33' }}
                         />
                       ))}
                     </div>
@@ -365,14 +585,14 @@ export default function AboutSection() {
             ) : (
               <a href={PROFILE.github} target="_blank" rel="noreferrer" className="block overflow-x-auto">
                 <img
-                  src={`https://ghchart.rshah.org/26a641/${PROFILE.githubUsername}`}
+                  src={`https://ghchart.rshah.org/178582/${PROFILE.githubUsername}`}
                   alt={`${PROFILE.githubUsername}'s GitHub Contribution Graph`}
-                  className="min-w-[520px] w-full rounded invert-[0.04]"
+                  className="min-w-[520px] w-full rounded opacity-90"
                 />
               </a>
             )}
 
-            <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-zinc-500">
+            <div className="mt-3 flex items-center justify-end gap-1.5 text-[11px] text-slate-400">
               <span>Less</span>
               {[0, 1, 2, 3, 4].map((lvl) => (
                 <span

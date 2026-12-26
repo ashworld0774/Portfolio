@@ -2,20 +2,42 @@
 
 @layer base {
   :root {
+    --font-heading: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
     --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+    --color-navy: #0A1828;
+    --color-navy-deep: #07111D;
+    --color-navy-surface: #0F2238;
+    --color-turquoise: #178582;
+    --color-turquoise-bright: #24ACA8;
+    --color-gold: #BFA181;
+    --color-gold-bright: #D6BC9F;
+    color-scheme: dark;
   }
 
   html {
     font-family: var(--font-sans);
-    background-color: #09090b;
-    color: #f4f4f5;
+    background-color: #0A1828;
+    color: #F1F5F9;
     scroll-behavior: smooth;
   }
 
   body {
     overflow-x: hidden;
-    background-color: #09090b;
+    background-color: #0A1828;
+    color: #F1F5F9;
+    line-height: 1.6;
+  }
+
+  h1, h2, h3, h4, .font-heading {
+    font-family: var(--font-heading);
+    letter-spacing: -0.025em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #178582;
+    outline-offset: 2px;
   }
 }
 
@@ -23,12 +45,16 @@
   font-family: var(--font-mono);
 }
 
+.font-heading {
+  font-family: var(--font-heading);
+}
+
 /* Subtle architectural grid background */
 .bg-grid-pattern {
   background-size: 56px 56px;
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.028) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.028) 1px, transparent 1px);
+    linear-gradient(to right, rgba(23, 133, 130, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(191, 161, 129, 0.045) 1px, transparent 1px);
 }
 
 /* Custom scrollbar */
@@ -36,14 +62,14 @@
   width: 7px;
 }
 ::-webkit-scrollbar-track {
-  background: #09090b;
+  background: #07111D;
 }
 ::-webkit-scrollbar-thumb {
-  background: #27272a;
+  background: #142B47;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #3f3f46;
+  background: #178582;
 }
 
 /* Orbit animation */
@@ -65,12 +91,14 @@
   }
 }
 
-.animate-orbit {
-  animation: spin-slow 32s linear infinite;
-}
+@media (prefers-reduced-motion: no-preference) {
+  .animate-orbit {
+    animation: spin-slow 34s linear infinite;
+  }
 
-.animate-orbit-reverse {
-  animation: spin-slow-reverse 32s linear infinite;
+  .animate-orbit-reverse {
+    animation: spin-slow-reverse 34s linear infinite;
+  }
 }
 
 /* Marquee animation for testimonials */
@@ -86,11 +114,16 @@
 .animate-marquee {
   display: flex;
   width: max-content;
-  animation: marquee-scroll 34s linear infinite;
 }
 
-.animate-marquee:hover {
-  animation-play-state: paused;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-marquee {
+    animation: marquee-scroll 34s linear infinite;
+  }
+
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
 }
 
 /* Scroll indicator bounce */
@@ -105,6 +138,8 @@
   }
 }
 
-.animate-scroll-dot {
-  animation: scroll-dot 1.8s ease-in-out infinite;
+@media (prefers-reduced-motion: no-preference) {
+  .animate-scroll-dot {
+    animation: scroll-dot 1.8s ease-in-out infinite;
+  }
 }

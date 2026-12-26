@@ -38,7 +38,9 @@ export interface TestimonialItem {
 export const PROFILE = {
   name: 'Aishwarya Dhole',
   subtitle: 'B.Tech Computer Engineering Student & Aspiring Developer',
-  email: 'contact8@gmail.com',
+  email: 'ashworld0774@gmail.com',
+  // Placeholder path: place your actual resume PDF at public/resume.pdf
+  resumeUrl: '/resume.pdf',
   githubUsername: 'ashworld0774',
   github: 'https://github.com/ashworld0774',
   linkedin: 'https://www.linkedin.com/in/aishwarya-dhole-42111a362/',
@@ -102,21 +104,19 @@ export const ACHIEVEMENTS_LIST = [
 ];
 
 export const PLAYGROUND_SKILLS = [
-  { name: 'React', bg: '#1e293b', text: '#e2e8f0', symbol: 'react' },
-  { name: 'Next.js', bg: '#18181b', text: '#fafafa', symbol: 'nextjs' },
-  { name: 'JavaScript', bg: '#27272a', text: '#fde047', symbol: 'js' },
-  { name: 'TypeScript', bg: '#1e293b', text: '#93c5fd', symbol: 'ts' },
-  { name: 'Java', bg: '#27272a', text: '#fb923c', symbol: 'java' },
-  { name: 'Express', bg: '#18181b', text: '#d4d4d8', symbol: 'express' },
-  { name: 'Docker', bg: '#1e293b', text: '#7dd3fc', symbol: 'docker' },
-  { name: 'Vercel', bg: '#18181b', text: '#fafafa', symbol: 'vercel' },
-  { name: 'Tailwind', bg: '#1e293b', text: '#67e8f9', symbol: 'tailwind' },
-  { name: 'PostgreSQL', bg: '#1e293b', text: '#cbd5e1', symbol: 'postgres' },
-  { name: 'Three.js', bg: '#18181b', text: '#6ee7b7', symbol: 'three' },
-  { name: 'Redis', bg: '#27272a', text: '#fca5a5', symbol: 'redis' },
-  { name: 'MongoDB', bg: '#18181b', text: '#4ade80', symbol: 'mongo' },
-  { name: 'Node.js', bg: '#18181b', text: '#86efac', symbol: 'node' },
-  { name: 'Git', bg: '#27272a', text: '#f87171', symbol: 'git' },
+  { name: 'React', bg: '#0E2439', text: '#61DAFB', border: '#61DAFB', symbol: 'react' },
+  { name: 'Next.js', bg: '#102033', text: '#F8FAFC', border: '#94A3B8', symbol: 'nextjs' },
+  { name: 'JavaScript', bg: '#1F262E', text: '#F7DF1E', border: '#F7DF1E', symbol: 'js' },
+  { name: 'TypeScript', bg: '#0F2540', text: '#3178C6', border: '#3178C6', symbol: 'ts' },
+  { name: 'Java', bg: '#1C2232', text: '#F89820', border: '#F89820', symbol: 'java' },
+  { name: 'Express', bg: '#102337', text: '#E2E8F0', border: '#BFA181', symbol: 'express' },
+  { name: 'Vercel', bg: '#0D1E31', text: '#F8FAFC', border: '#BFA181', symbol: 'vercel' },
+  { name: 'Tailwind', bg: '#0D2638', text: '#38BDF8', border: '#38BDF8', symbol: 'tailwind' },
+  { name: 'PostgreSQL', bg: '#10253E', text: '#60A5FA', border: '#4169E1', symbol: 'postgres' },
+  { name: 'Three.js', bg: '#0F2336', text: '#24ACA8', border: '#178582', symbol: 'three' },
+  { name: 'MongoDB', bg: '#0D2532', text: '#47A248', border: '#47A248', symbol: 'mongo' },
+  { name: 'Node.js', bg: '#0E2432', text: '#5FA04E', border: '#5FA04E', symbol: 'node' },
+  { name: 'Git', bg: '#1D2232', text: '#F05032', border: '#F05032', symbol: 'git' },
 ];
 
 export const PROJECTS: ProjectItem[] = [
