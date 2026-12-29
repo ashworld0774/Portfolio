@@ -1,7 +1,22 @@
 import { useEffect, useRef } from 'react';
 import Matter from 'matter-js';
-import { PLAYGROUND_SKILLS } from '../data/portfolioData';
+import { MessageSquare, Mic, Users, Workflow } from 'lucide-react';
+import { PLAYGROUND_SKILLS, SOFT_SKILLS, SoftSkillItem } from '../data/portfolioData';
 import { getTechLogoDataUri } from './TechLogos';
+
+function SoftSkillIcon({ type }: { type: SoftSkillItem['iconType'] }) {
+  const cls = 'h-4 w-4 text-[#24ACA8]';
+  switch (type) {
+    case 'communication':
+      return <MessageSquare className={cls} />;
+    case 'speaking':
+      return <Mic className="h-4 w-4 text-[#BFA181]" />;
+    case 'teamwork':
+      return <Users className={cls} />;
+    case 'coordination':
+      return <Workflow className="h-4 w-4 text-[#BFA181]" />;
+  }
+}
 
 type SkillMeta = (typeof PLAYGROUND_SKILLS)[number];
 
@@ -37,7 +52,7 @@ export default function SkillsPlayground() {
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
     const width = container.clientWidth;
-    const height = 460;
+    const height = 340;
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     canvas.style.width = `${width}px`;
@@ -78,9 +93,9 @@ export default function SkillsPlayground() {
       }),
     ];
 
-    const tileSize = width < 640 ? 78 : 98;
-    const gap = width < 640 ? 14 : 18;
-    const cols = Math.max(3, Math.min(6, Math.floor((width - 48) / (tileSize + gap))));
+    const tileSize = width < 640 ? 72 : 90;
+    const gap = width < 640 ? 12 : 16;
+    const cols = Math.max(3, Math.min(7, Math.floor((width - 48) / (tileSize + gap))));
     const totalColsWidth = cols * tileSize + (cols - 1) * gap;
     const offsetX = Math.max(24, (width - totalColsWidth) / 2);
 
@@ -96,7 +111,7 @@ export default function SkillsPlayground() {
         itemsInRow < cols ? ((cols - itemsInRow) * (tileSize + gap)) / 2 : 0;
 
       const startX = offsetX + rowOffset + col * (tileSize + gap) + tileSize / 2;
-      const startY = 48 + row * (tileSize + 14) + tileSize / 2;
+      const startY = 30 + row * (tileSize + 12) + tileSize / 2;
 
       const body = Matter.Bodies.rectangle(
         Math.min(width - tileSize / 2 - 10, Math.max(tileSize / 2 + 10, startX)),
@@ -242,9 +257,35 @@ export default function SkillsPlayground() {
       >
         <canvas
           ref={canvasRef}
-          className="block h-[460px] w-full cursor-grab active:cursor-grabbing"
+          className="block h-[340px] w-full cursor-grab active:cursor-grabbing"
           aria-label="Interactive physics playground of developer skills"
         />
+      </div>
+
+      {/* Soft Skills Subsection */}
+      <div className="mt-8 rounded-2xl border border-[#178582]/25 bg-[#0F2238]/65 p-6 backdrop-blur-md">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h3 className="font-heading text-lg font-bold text-slate-100">
+            Soft <span className="text-[#24ACA8]">Skills</span>
+          </h3>
+          <span className="font-mono-code text-[11px] text-[#BFA181]">
+            Leadership &amp; Collaboration
+          </span>
+        </div>
+
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {SOFT_SKILLS.map((skill) => (
+            <div
+              key={skill.name}
+              className="flex items-center gap-3 rounded-full border border-[#178582]/30 bg-[#0A1828]/80 px-4 py-2.5 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#BFA181]/55 hover:bg-[#142B47]/85"
+            >
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#178582]/25 bg-[#0F2238]">
+                <SoftSkillIcon type={skill.iconType} />
+              </span>
+              <span className="text-sm font-medium text-slate-100">{skill.name}</span>
+            </div>
+          ))}
+        </div>
       </div>
     </section>
   );

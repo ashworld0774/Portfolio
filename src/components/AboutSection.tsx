@@ -5,6 +5,9 @@ import {
   User,
   GraduationCap,
   Trophy,
+  Briefcase,
+  Mic,
+  Handshake,
   ExternalLink,
   GitCommitHorizontal,
   Star,
@@ -16,6 +19,7 @@ import {
   PROFILE,
   EDUCATION_LIST,
   ACHIEVEMENTS_LIST,
+  HighlightItem,
 } from '../data/portfolioData';
 import { TechLogo, TechId } from './TechLogos';
 
@@ -80,6 +84,19 @@ const LEVEL_COLORS: Record<number, string> = {
   4: '#BFA181',
 };
 
+function HighlightIcon({ type }: { type: HighlightItem['iconType'] }) {
+  switch (type) {
+    case 'trophy':
+      return <Trophy className="h-4 w-4 text-[#BFA181]" />;
+    case 'briefcase':
+      return <Briefcase className="h-4 w-4 text-[#24ACA8]" />;
+    case 'mic':
+      return <Mic className="h-4 w-4 text-[#BFA181]" />;
+    case 'handshake':
+      return <Handshake className="h-4 w-4 text-[#24ACA8]" />;
+  }
+}
+
 export default function AboutSection() {
   const [activeTab, setActiveTab] = useState<'education' | 'achievements'>('education');
   const [imgSrc, setImgSrc] = useState('/profile.jpg');
@@ -90,8 +107,6 @@ export default function AboutSection() {
   const [languages, setLanguages] = useState<LanguageStat[]>([]);
   const [ghLoading, setGhLoading] = useState(true);
   const [useSvgFallback, setUseSvgFallback] = useState(false);
-
-  const items = activeTab === 'education' ? EDUCATION_LIST : ACHIEVEMENTS_LIST;
 
   useEffect(() => {
     let active = true;
@@ -318,31 +333,76 @@ export default function AboutSection() {
           </div>
 
           <div className="relative space-y-4 py-1">
-            {items.map((item, idx) => (
-              <div
-                key={idx}
-                className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/70 p-4 transition-colors hover:border-[#BFA181]/40"
-              >
-                <div className="flex items-start gap-3">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#178582]/25 bg-[#0F2238] text-base">
-                    {item.icon}
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
-                      <span className="rounded bg-[#178582]/15 px-2 py-0.5 font-medium text-[#24ACA8]">
-                        {item.period}
-                      </span>
-                      <span className="text-[#BFA181]">• {item.score}</span>
+            {activeTab === 'education'
+              ? EDUCATION_LIST.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/70 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#BFA181]/40"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#178582]/25 bg-[#0F2238] text-base">
+                        {item.icon}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-1 flex flex-wrap items-center gap-1.5 text-[11px]">
+                          <span className="rounded bg-[#178582]/15 px-2 py-0.5 font-medium text-[#24ACA8]">
+                            {item.period}
+                          </span>
+                          <span className="text-[#BFA181]">• {item.score}</span>
+                        </div>
+                        <h4 className="font-heading text-sm font-semibold text-slate-100">
+                          {item.degree}
+                        </h4>
+                        <p className="mt-0.5 text-xs text-slate-400">{item.institution}</p>
+                        <div className="mt-2.5 h-0.5 w-full rounded-full bg-gradient-to-r from-[#178582]/80 via-[#BFA181]/50 to-transparent" />
+                      </div>
                     </div>
-                    <h4 className="font-heading text-sm font-semibold text-slate-100">
-                      {item.degree}
-                    </h4>
-                    <p className="mt-0.5 text-xs text-slate-400">{item.institution}</p>
-                    <div className="mt-2.5 h-0.5 w-full rounded-full bg-gradient-to-r from-[#178582]/80 via-[#BFA181]/50 to-transparent" />
                   </div>
-                </div>
-              </div>
-            ))}
+                ))
+              : ACHIEVEMENTS_LIST.map((item) => (
+                  <div
+                    key={`${item.title}-${item.period}`}
+                    className="rounded-xl border border-[#178582]/20 bg-[#0A1828]/70 p-4 transition-all duration-200 hover:-translate-y-0.5 hover:border-[#BFA181]/45"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg border border-[#178582]/30 bg-[#0F2238]">
+                        <HighlightIcon type={item.iconType} />
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-[11px]">
+                          <span className="rounded bg-[#178582]/15 px-2 py-0.5 font-medium text-[#24ACA8]">
+                            {item.period}
+                          </span>
+                          <span className="font-medium text-[#BFA181]">• {item.category}</span>
+                        </div>
+                        <h4 className="font-heading text-sm font-semibold leading-snug text-slate-100">
+                          {item.title}
+                        </h4>
+                        {item.organization && (
+                          <p className="mt-0.5 text-xs font-medium text-slate-300">
+                            {item.organization}
+                          </p>
+                        )}
+                        {item.description && (
+                          <p className="mt-1.5 text-xs leading-relaxed text-slate-400">
+                            {item.description}
+                          </p>
+                        )}
+                        {item.bullets && (
+                          <ul className="mt-2 space-y-1 text-xs leading-relaxed text-slate-400">
+                            {item.bullets.map((bullet) => (
+                              <li key={bullet} className="flex items-start gap-2">
+                                <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[#24ACA8]" />
+                                <span>{bullet}</span>
+                              </li>
+                            ))}
+                          </ul>
+                        )}
+                        <div className="mt-3 h-0.5 w-full rounded-full bg-gradient-to-r from-[#178582]/80 via-[#BFA181]/50 to-transparent" />
+                      </div>
+                    </div>
+                  </div>
+                ))}
           </div>
         </motion.div>
 

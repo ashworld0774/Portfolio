@@ -76,31 +76,65 @@ export const EDUCATION_LIST = [
   },
 ];
 
-export const ACHIEVEMENTS_LIST = [
+export interface HighlightItem {
+  period: string;
+  category: string;
+  title: string;
+  organization?: string;
+  description?: string;
+  bullets?: string[];
+  iconType: 'trophy' | 'briefcase' | 'mic' | 'handshake';
+}
+
+export interface SoftSkillItem {
+  name: string;
+  iconType: 'communication' | 'speaking' | 'teamwork' | 'coordination';
+}
+
+export const ACHIEVEMENTS_LIST: HighlightItem[] = [
   {
-    period: '2024 – Present',
-    score: '9.11 CGPA',
-    degree: 'Consistent Academic Excellence',
-    institution: 'Maintaining strong academic standing in B.Tech Computer Engineering',
-    side: 'left' as const,
-    icon: '🏆',
+    period: '2025–26',
+    category: 'Academic Achievement',
+    title: 'Department Topper – Academic Achievement',
+    organization: 'Suryodaya College of Engineering and Technology',
+    description:
+      'Recognized as the Department Topper for outstanding academic performance during the academic year 2025–26 at Suryodaya College of Engineering and Technology.',
+    iconType: 'trophy',
   },
   {
-    period: 'Ongoing',
-    score: 'Java & Web',
-    degree: 'Hands-on Project Builder',
-    institution: 'Building practical web applications and strengthening core Java fundamentals',
-    side: 'right' as const,
-    icon: '⚡',
+    period: 'Mar 2026 – Dec 2026',
+    category: 'Leadership & Coordination',
+    title: 'Student Training & Placement Coordinator',
+    organization: 'Suryodaya College of Engineering & Technology, Nagpur',
+    description:
+      'Assisted in coordinating campus placement drives and recruitment-related activities.',
+    iconType: 'briefcase',
   },
   {
-    period: '2020',
-    score: '94% Score',
-    degree: 'Secondary School Distinction',
-    institution: 'Graduated with 94% in Secondary School Education at Prerna Convent',
-    side: 'left' as const,
-    icon: '🌟',
+    period: 'Dec 2025 – Jan 2026',
+    category: 'Public Speaking',
+    title: 'Event Anchor / Host',
+    organization: 'Central India Hackathon',
+    description:
+      'Hosted Central India Hackathon 3.0 as the stage anchor and Managed stage proceedings, announcements and event transitions.',
+    iconType: 'mic',
   },
+  {
+    period: 'May 2025 – Jun 2025',
+    category: 'Volunteering & Teamwork',
+    title: 'Student Volunteer',
+    organization: 'Central India Hackathon',
+    description:
+      'Contributed to event promotion & outreach. Connected with participants and coordinated with students from multiple colleges.',
+    iconType: 'handshake',
+  },
+];
+
+export const SOFT_SKILLS: SoftSkillItem[] = [
+  { name: 'Communication', iconType: 'communication' },
+  { name: 'Public Speaking', iconType: 'speaking' },
+  { name: 'Teamwork', iconType: 'teamwork' },
+  { name: 'Team Coordination', iconType: 'coordination' },
 ];
 
 export const PLAYGROUND_SKILLS = [
